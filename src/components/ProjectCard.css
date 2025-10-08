@@ -255,7 +255,7 @@
     overflow: hidden;
   }
   
-  /* Game Design decorative elements */
+  /* Removed game design decorative elements */
   .game-element .game-glow-top {
     position: absolute;
     top: 0;

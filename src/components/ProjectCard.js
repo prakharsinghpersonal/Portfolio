@@ -25,7 +25,7 @@ const ProjectCard = ({ project, theme }) => {
 
   // Get fallback image based on theme
   const getFallbackImage = () => {
-    if (theme === 'game-design') return '/assets/images/default/game_design_default.jpg';
+    
     if (theme === 'ai-ml') return '/assets/images/default/ai_ml_default.jpg';
     if (theme === 'misc') return '/assets/images/default/misc_default.jpg';
     return '/assets/images/default/project_default.jpg';
@@ -41,7 +41,7 @@ const ProjectCard = ({ project, theme }) => {
 
   // Get theme-specific classes
   const getThemeClasses = () => {
-    if (theme === 'game-design') return 'game-card font-pixel';
+    
     if (theme === 'ai-ml') return 'ai-card font-sans';
     if (theme === 'misc') return 'misc-card font-mono';
     return '';

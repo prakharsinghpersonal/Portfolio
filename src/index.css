@@ -144,28 +144,7 @@ button {
   background-color: var(--color-accent);
 }
 
-/* Game Design Section Theme */
-.game-design-section {
-  background-color: #120a14;
-  padding: var(--space-xl) 0;
-}
-
-.game-title {
-  font-family: var(--font-game);
-  color: var(--game-primary);
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  font-size: var(--text-xl);
-}
-
-.game-title::after {
-  background-color: var(--game-primary);
-}
-
-.game-card .project-title {
-  font-family: var(--font-game);
-  font-size: var(--text-md);
-}
+/* Removed game design styles */
 
 .game-card {
   border-color: var(--game-primary);
@@ -966,10 +945,7 @@ button {
 }
 
 /* Tab-specific styling */
-.project-tab.active[data-tab="game-design"] {
-  background-color: var(--game-primary);
-  font-family: var(--font-game);
-}
+/* removed game-design tab styling */
 
 .project-tab.active[data-tab="ai-ml"] {
   background-color: var(--ai-primary);
@@ -1032,15 +1008,9 @@ button {
 }
 
 /* Card theme animations */
-.game-card {
-  border-color: var(--game-primary);
-  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
+/* removed game-card styling */
 
-.game-card:hover {
-  transform: translateY(-8px) rotate(1deg);
-  box-shadow: 0 10px 25px rgba(255, 45, 85, 0.15);
-}
+/* removed game-card hover */
 
 .ai-card {
   border-color: var(--ai-primary);
@@ -1063,9 +1033,7 @@ button {
 }
 
 /* Project category styling */
-.game-card .project-category {
-  background: var(--game-gradient);
-}
+/* removed game-card project-category */
 
 .ai-card .project-category {
   background: var(--ai-gradient);
