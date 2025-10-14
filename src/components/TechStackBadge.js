@@ -124,6 +124,15 @@ const TechStackBadge = ({ tech, theme }) => {
       Docker: '#2496ed',
       Pytest: '#0a9edc',
       
+      // Supply Chain & Data Pipeline
+      'MongoDB': '#47a248',
+      'Snowflake': '#29b5e8',
+      'Supply Chain AI': '#ff6b35',
+      'Real-time Analytics': '#4caf50',
+      'Data Pipeline': '#2196f3',
+      'Mission Control Dashboard': '#9c27b0',
+      'OpenAI GPT': '#10a37f',
+      
       // Blockchain
       'Solana': '#9945ff',
       'Ethereum': '#627eea',

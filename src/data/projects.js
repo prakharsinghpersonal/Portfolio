@@ -18,6 +18,20 @@ const projects = {
     ],
     aiMl: [
       {
+        id: "supplyguard-ai-supply-chain",
+        title: "SupplyGuard: AI for Autonomous Supply Chain Disruption Management",
+        category: "Multi-Agent AI & Supply Chain Intelligence",
+        description: "Engineered an end-to-end data pipeline using Docker to automate the ingestion of real-time weather and news data into MongoDB, and structured vessel-tracking data into Snowflake. Developed a collaborative multi-agent AI system using CrewAI and LangChain with GPT to autonomously monitor data, identify potential disruptions, and perform impact analysis by querying data warehouses. Designed a solutions-oriented agent that synthesized findings from all data sources to generate actionable executive summaries, successfully identifying and quantifying risks for over 4,000 vessels in a single event. Built and deployed an interactive Mission Control dashboard using Streamlit to visualize real-time alerts, key metrics, and the AI-generated mitigation plans for stakeholder review.",
+        mainImage: "assets/images/ai_ml/supplyguard-dashboard.png",
+        gallery: [
+          "assets/images/ai_ml/supplyguard-dashboard.png"
+        ],
+        techStack: ["Python", "CrewAI", "LangChain", "OpenAI GPT", "Docker", "MongoDB", "Snowflake", "Streamlit", "Multi-Agent Systems", "Supply Chain AI", "Real-time Analytics", "Data Pipeline", "Mission Control Dashboard"],
+        githubLink: "https://github.com/prakharsinghpersonal/ai-supply-chain-forecasting",
+        demoLink: "",
+        websiteLink: ""
+      },
+      {
         id: "multi-agent-document-processor",
         title: "Multi-Agent Document Processor for Pharmacovigilance",
         category: "AI-Powered Document Processing System",
@@ -84,20 +98,6 @@ const projects = {
         ],
         techStack: ["Python", "FastAPI", "PostgreSQL", "Celery", "Redis", "Whisper", "Hugging Face Transformers", "TTS", "Docker", "Pytest"],
         githubLink: "https://github.com/prakharsinghpersonal/sales-call-analysis-micro-service",
-        demoLink: "",
-        websiteLink: ""
-      },
-      {
-        id: "supplyguard-ai-supply-chain",
-        title: "SupplyGuard: AI for Autonomous Supply Chain Disruption Management",
-        category: "Multi-Agent AI & Supply Chain Intelligence",
-        description: "Engineered an end-to-end data pipeline using Docker to automate the ingestion of real-time weather and news data into MongoDB, and structured vessel-tracking data into Snowflake. Developed a collaborative multi-agent AI system using CrewAI and LangChain with GPT to autonomously monitor data, identify potential disruptions, and perform impact analysis by querying data warehouses. Designed a solutions-oriented agent that synthesized findings from all data sources to generate actionable executive summaries, successfully identifying and quantifying risks for over 4,000 vessels in a single event. Built and deployed an interactive Mission Control dashboard using Streamlit to visualize real-time alerts, key metrics, and the AI-generated mitigation plans for stakeholder review.",
-        mainImage: "assets/images/ai_ml/supplyguard-dashboard.png",
-        gallery: [
-          "assets/images/ai_ml/supplyguard-dashboard.png"
-        ],
-        techStack: ["Python", "CrewAI", "LangChain", "OpenAI GPT", "Docker", "MongoDB", "Snowflake", "Streamlit", "Multi-Agent Systems", "Supply Chain AI", "Real-time Analytics", "Data Pipeline", "Mission Control Dashboard"],
-        githubLink: "https://github.com/prakharsinghpersonal/ai-supply-chain-forecasting",
         demoLink: "",
         websiteLink: ""
       }
