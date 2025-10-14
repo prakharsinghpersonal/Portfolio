@@ -131,7 +131,7 @@ const contactInfo = {
   linkedin: "https://www.linkedin.com/in/prakhar-singh1/",
   github: "https://github.com/prakharsinghpersonal",
   huggingface: "https://huggingface.co/prakharsinghAI",
-  resume: "assets/PrakharSingh_MachineLearning.pdf"
+  resume: "assets/PrakharSingh_MachineLearningResume.pdf"
 };
 
 // Social media icons with image paths
