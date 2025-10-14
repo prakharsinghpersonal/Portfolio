@@ -2,12 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-
-const ProjectTabs = ({ activeTab, onTabChange }) => {
-  const [hoveredTab, setHoveredTab] = useState(null);
-  const [randomAngles, setRandomAngles] = useState({});
-  
-  const tabs = [
+const tabs = [
     {
       id: 'about',
       label: 'ABOUT ME',
@@ -75,6 +70,10 @@ const ProjectTabs = ({ activeTab, onTabChange }) => {
       hoverColor: 'rgba(239, 68, 68, 0.9)'
     }
   ];
+
+const ProjectTabs = ({ activeTab, onTabChange }) => {
+  const [hoveredTab, setHoveredTab] = useState(null);
+  const [randomAngles, setRandomAngles] = useState({});
   
   // Generate random angles on component mount
   useEffect(() => {
@@ -84,7 +83,7 @@ const ProjectTabs = ({ activeTab, onTabChange }) => {
       angles[`${tab.id}-right`] = Math.random() * 20 - 10;
     });
     setRandomAngles(angles);
-  }, [tabs]);
+  }, []);
   
   return (
     <div className="project-tabs-container">

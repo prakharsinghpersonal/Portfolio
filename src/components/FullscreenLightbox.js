@@ -1,5 +1,5 @@
 // src/components/FullscreenLightbox.js
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 
 const FullscreenLightbox = ({ images, isOpen, onClose, initialIndex = 0 }) => {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
@@ -22,6 +22,9 @@ const FullscreenLightbox = ({ images, isOpen, onClose, initialIndex = 0 }) => {
         case 'ArrowRight':
           navigateNext();
           break;
+        default:
+          // Do nothing for other keys
+          break;
       }
     };
 
@@ -40,15 +43,15 @@ const FullscreenLightbox = ({ images, isOpen, onClose, initialIndex = 0 }) => {
       document.body.style.overflow = 'auto';
       window.removeEventListener('keydown', handleKeyPress);
     };
-  }, [isOpen]);
+  }, [isOpen, navigateNext, navigatePrev, onClose]);
 
-  const navigateNext = () => {
+  const navigateNext = useCallback(() => {
     setCurrentIndex((prev) => (prev + 1) % images.length);
-  };
+  }, [images.length]);
 
-  const navigatePrev = () => {
+  const navigatePrev = useCallback(() => {
     setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
-  };
+  }, [images.length]);
 
   if (!isOpen || !images.length) return null;
 
@@ -189,7 +192,7 @@ const FullscreenLightbox = ({ images, isOpen, onClose, initialIndex = 0 }) => {
       >
         <img 
           src={images[currentIndex]} 
-          alt={`Image ${currentIndex + 1}`}
+          alt={`Gallery item ${currentIndex + 1}`}
           style={{
             maxWidth: '100%',
             maxHeight: '100%',
@@ -264,7 +267,7 @@ const FullscreenLightbox = ({ images, isOpen, onClose, initialIndex = 0 }) => {
             >
               <img
                 src={image}
-                alt={`Thumbnail ${index + 1}`}
+                alt={`Gallery thumbnail ${index + 1}`}
                 style={{
                   width: '100%',
                   height: '100%',
