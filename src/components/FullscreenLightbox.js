@@ -4,6 +4,14 @@ import React, { useState, useEffect, useCallback } from 'react';
 const FullscreenLightbox = ({ images, isOpen, onClose, initialIndex = 0 }) => {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
 
+  const navigateNext = useCallback(() => {
+    setCurrentIndex((prev) => (prev + 1) % images.length);
+  }, [images.length]);
+
+  const navigatePrev = useCallback(() => {
+    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
+  }, [images.length]);
+
   useEffect(() => {
     setCurrentIndex(initialIndex);
   }, [initialIndex]);
@@ -44,14 +52,6 @@ const FullscreenLightbox = ({ images, isOpen, onClose, initialIndex = 0 }) => {
       window.removeEventListener('keydown', handleKeyPress);
     };
   }, [isOpen, navigateNext, navigatePrev, onClose]);
-
-  const navigateNext = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % images.length);
-  }, [images.length]);
-
-  const navigatePrev = useCallback(() => {
-    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
-  }, [images.length]);
 
   if (!isOpen || !images.length) return null;
 
