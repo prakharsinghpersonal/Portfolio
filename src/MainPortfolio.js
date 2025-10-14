@@ -6,7 +6,6 @@ import ParticleBackground from './components/ParticleBackground';
 import ThemeSwitch from './components/ThemeSwitch';
 import ProjectTabs from './components/ProjectTabs';
 import ProjectCard from './components/ProjectCard';
-import CameraScrollButton from './components/CameraScrollButton';
 import { projects, contactInfo, getImageWithFallback } from './data/projects';
 import './styles/About.css';
 
@@ -325,8 +324,6 @@ function MainPortfolio() {
           <p>&copy; {new Date().getFullYear()} {contactInfo.name}. All rights reserved.</p>
         </div>
       </footer>
-          {/* Floating camera button to jump to Medical AI gallery */}
-          <CameraScrollButton targetProjectId="medical-ai-models" />
     </div>
   );
 }
