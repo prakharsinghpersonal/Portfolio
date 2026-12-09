@@ -1,39 +1,16 @@
-# Prakhar Kumar Singh — Portfolio (AI/ML Engineer)
+# Prakhar Kumar Singh’s portfolio
 
-A modern, responsive React portfolio showcasing my AI/ML projects, research, and contact information. It features animated sections, color‑coded tech badges, fullscreen galleries, and polished theming.
+React portfolio featuring AI/ML projects, hackathon demos, experience, and a photo gallery.
 
-## Live
-- Local dev: `npm start` → http://localhost:3000 (or the port shown)
+## Run locally
 
-## Highlights
-- AI/ML projects with galleries (Multi‑Agent Doc Processor, Medical AI, RL Racing, AI Fitness, Sales Call Analysis)
-- Research section with visuals
-- Connect section with LinkedIn, GitHub, Hugging Face, Email, and Resume
-- Theming: particle background, gradient cards, hover animations
-
-## Tech Stack
-- React, Framer Motion, CSS (modern gradients/filters)
-- Icons via images, custom components
-
-## Getting Started
-```bash
-npm install
+```sh
+npm ci
 npm start
 ```
 
-## Build
-```bash
-npm run build
-```
+Open [http://localhost:3000](http://localhost:3000). Use `npm run build` for a production build and `CI=true npm test -- --watchAll=false` to run the tests once.
 
-## Structure
-- `public/` static assets (images, resume, favicon)
-- `src/data/projects.js` project content and contact info
-- `src/components/` UI components (cards, tabs, badges, etc.)
-- `src/index.css` global styles
+The header links to separate Work, Experience, Hackathons, Photos, and Contact pages. The landing page links directly to the public profiles.
 
-## Contact
-- LinkedIn: https://www.linkedin.com/in/prakhar-singh1/
-- GitHub: https://github.com/prakharsinghpersonal
-- Hugging Face: https://huggingface.co/prakharsinghAI
-- Email: prakhar.connects@gmail.com
+Featured projects, experience, and profile links are in `src/data/portfolioHighlights.js`. Original projects are in `src/data/projects.js`. The photo gallery uses optimized assets in `public/assets/portfolio/`.

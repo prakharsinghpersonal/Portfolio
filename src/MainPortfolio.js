@@ -1,331 +1,400 @@
-// src/MainPortfolio.js
-// Add these imports at the top of your MainPortfolio.js file
-import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion'; // Removed AnimatePresence since it's unused
-import ParticleBackground from './components/ParticleBackground';
-import ThemeSwitch from './components/ThemeSwitch';
-import ProjectTabs from './components/ProjectTabs';
-import ProjectCard from './components/ProjectCard';
-import { projects, contactInfo, getImageWithFallback } from './data/projects';
-import './styles/About.css';
+import { useEffect, useRef, useState } from 'react';
+import { Link, Navigate, NavLink, Outlet, useLocation, useOutletContext } from 'react-router-dom';
+import PortfolioGallery from './components/PortfolioGallery';
+import ProjectVisual from './components/ProjectVisual';
+import { contactInfo, projects } from './data/projects';
+import {
+  experience,
+  featuredProjects,
+  hackathons,
+  otherProjects,
+  profiles,
+} from './data/portfolioHighlights';
+import './styles/Portfolio.css';
+import './styles/LandingProfiles.css';
 
-function MainPortfolio() {
-  const [activeSection, setActiveSection] = useState('about');
-  const [menuOpen, setMenuOpen] = useState(false);
-  const sectionsRef = useRef({});
+const publicPath = process.env.PUBLIC_URL;
+const projectArchive = [
+  { id: 'ai-ml', name: 'Applied machine learning', entries: projects.aiMl },
+  { id: 'research', name: 'Published research', entries: projects.research },
+  { id: 'misc', name: 'Web development', entries: projects.misc },
+];
 
-  // Handle smooth scrolling
-  const scrollToSection = (sectionId) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      window.scrollTo({
-        top: element.offsetTop - 60,
-        behavior: 'smooth'
-      });
-      setActiveSection(sectionId);
-      setMenuOpen(false);
-    }
-  };
+function Arrow({ external = false }) {
+  return <span aria-hidden="true">{external ? '↗' : '→'}</span>;
+}
 
-  // Handle scroll events to update active section
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 100;
-      const sections = Object.keys(sectionsRef.current);
+function PlayIcon() {
+  return <span className="pf-play-icon" aria-hidden="true" />;
+}
 
-      for (const section of sections) {
-        const element = sectionsRef.current[section];
-        if (element) {
-          const { offsetTop, offsetHeight } = element;
-          
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveSection(section);
-            break;
-          }
-        }
-      }
-    };
+function ExternalLink({ children, href, className }) {
+  return (
+    <a className={className} href={href} target="_blank" rel="noopener noreferrer">
+      {children}<Arrow external />
+    </a>
+  );
+}
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+function FeaturedProject({ project, onPlay }) {
+  return (
+    <article className="pf-work-card">
+      <div className="pf-work-visual">
+        <ProjectVisual projectId={project.id} />
+        {project.videoId && (
+          <button
+            className="pf-play-overlay"
+            type="button"
+            aria-label={`Play ${project.name} demo`}
+            aria-haspopup="dialog"
+            onClick={() => onPlay(project)}
+          >
+            <PlayIcon /> Watch demo
+          </button>
+        )}
+      </div>
+      <div className="pf-work-body">
+        <p className="pf-label">{project.category}</p>
+        <h2>{project.name}</h2>
+        <p className="pf-work-summary">{project.description}</p>
+        {project.award && <p className="pf-work-award">{project.award}</p>}
+        <ul className="pf-tags" aria-label="Technologies">
+          {project.stack.map((tool) => <li key={tool}>{tool}</li>)}
+        </ul>
+        <div className="pf-work-links">
+          {project.links.map(({ label, href }) => (
+            <ExternalLink href={href} key={href}>{label}</ExternalLink>
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+}
 
-  // Register section refs
-  const registerSection = (id, element) => {
-    sectionsRef.current[id] = element;
-  };
+function Archive({ open }) {
+  return (
+    <details className="pf-archive" open={open}>
+      <summary>Explore the project archive</summary>
+      <div className="pf-archive-body">
+        {otherProjects.map(({ name, description, href }) => (
+          <article className="pf-archive-entry" key={name}>
+            <h3><ExternalLink href={href}>{name}</ExternalLink></h3>
+            <p>{description}</p>
+          </article>
+        ))}
+        {projectArchive.map(({ id, name, entries }) => (
+          <section className="pf-archive-group" id={id} key={id}>
+            <h3 className="pf-label">{name}</h3>
+            {entries.map((project) => (
+              <details className="pf-archive-entry" key={project.id}>
+                <summary>{project.title}</summary>
+                <p>{project.description}</p>
+                <ul className="pf-tags" aria-label="Technologies">
+                  {project.techStack.map((tool) => <li key={tool}>{tool}</li>)}
+                </ul>
+                <div className="pf-archive-images">
+                  {[...new Set([project.mainImage, ...project.gallery])].map((path) => (
+                    <a href={`${publicPath}/${path}`} target="_blank" rel="noopener noreferrer" key={path}>
+                      <img src={`${publicPath}/${path}`} alt={`${project.title} screenshot`} loading="lazy" />
+                    </a>
+                  ))}
+                </div>
+                <div className="pf-work-links">
+                  {project.githubLink && <ExternalLink href={project.githubLink}>Source</ExternalLink>}
+                  {project.demoLink && <ExternalLink href={project.demoLink}>Demo</ExternalLink>}
+                  {project.websiteLink && <ExternalLink href={project.websiteLink}>Project site</ExternalLink>}
+                </div>
+              </details>
+            ))}
+          </section>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+const pageLinks = [
+  { to: '/', label: 'Home' },
+  { to: '/projects', label: 'Work' },
+  { to: '/experience', label: 'Experience' },
+  { to: '/hackathons', label: 'Hackathons' },
+  { to: '/gallery', label: 'Photos' },
+  { to: '/contact', label: 'Contact' },
+];
+
+const legacyLinks = new Map([
+  ['#projects', '/projects'],
+  ['#experience', '/experience'],
+  ['#zoox', '/experience#zoox'],
+  ['#hackathons', '/hackathons'],
+  ['#gallery', '/gallery'],
+  ['#contact', '/contact'],
+  ...projectArchive.map(({ id }) => [`#${id}`, `/projects#${id}`]),
+]);
+
+export function LandingPage() {
+  const { hash } = useLocation();
+  const destination = legacyLinks.get(hash);
+  if (destination) return <Navigate to={destination} replace />;
 
   return (
-    <div className="portfolio-app">
-      {/* Theme Switch */}
-      <ThemeSwitch />
-      
-      {/* Header */}
-      <header className="header">
-        <div className="logo">
-          <span>{contactInfo.name}</span>
+    <section id="about" className="pf-hero" aria-labelledby="pf-name">
+      <div className="pf-intro">
+        <p className="pf-kicker"><span aria-hidden="true" /> AI / ML Engineer <i aria-hidden="true">/</i> Bay Area</p>
+        <h1 id="pf-name">Prakhar<br />Kumar Singh<span aria-hidden="true">.</span></h1>
+        <p className="pf-intro-description">
+          I build voice AI, document intelligence, and perception systems.
+          At San José State, I research how robots coordinate under uncertainty.
+        </p>
+        <div className="pf-hero-actions">
+          <Link className="pf-button pf-button-primary" to="/projects">Explore my work <Arrow /></Link>
+          <Link className="pf-button pf-button-secondary" to="/resume">View résumé <Arrow /></Link>
         </div>
-        <div className={`mobile-menu-button ${menuOpen ? 'active' : ''}`} onClick={() => setMenuOpen(!menuOpen)}>
-          <span></span>
-          <span></span>
-          <span></span>
-        </div>
-        <nav className={`nav-menu ${menuOpen ? 'open' : ''}`}>
+        <nav className="pf-landing-profiles" aria-label="Professional profiles">
           <ul>
-            <li className={activeSection === 'about' ? 'active' : ''}>
-              <button onClick={() => scrollToSection('about')}>About Me</button>
-            </li>
-            <li className={activeSection === 'ai-ml' ? 'active' : ''}>
-              <button onClick={() => scrollToSection('ai-ml')}>AI / ML</button>
-            </li>
-            <li className={activeSection === 'research' ? 'active' : ''}>
-              <button onClick={() => scrollToSection('research')}>Research</button>
-            </li>
-            <li className={activeSection === 'misc' ? 'active' : ''}>
-              <button onClick={() => scrollToSection('misc')}>Misc</button>
-            </li>
-            <li className={activeSection === 'contact' ? 'active' : ''}>
-              <button onClick={() => scrollToSection('contact')}>Connect</button>
-            </li>
-            <li>
-              <a href={contactInfo.resume} target="_blank" rel="noopener noreferrer" className="resume-link">Resume</a>
-            </li>
+            {profiles.map(({ name, href, mark }) => (
+              <li key={name}>
+                <ExternalLink href={href}>
+                  <span className="pf-profile-mark" aria-hidden="true">{mark}</span>
+                  <span>{name}</span>
+                </ExternalLink>
+              </li>
+            ))}
           </ul>
         </nav>
+      </div>
+      <figure className="pf-portrait">
+        <img
+          src={`${publicPath}/assets/portfolio/zoox-portrait.webp`}
+          alt="Prakhar Singh standing beside a mint-green Zoox robotaxi"
+          width="1236"
+          height="1560"
+          fetchPriority="high"
+        />
+        <figcaption><span aria-hidden="true" /> With a Zoox robotaxi in Las Vegas</figcaption>
+      </figure>
+      <div className="pf-career-strip">
+        <Link to="/experience">
+          <span className="pf-label">San José State University</span>
+          <strong>Current Research Assistant</strong>
+          <span className="pf-career-detail">Under Prof. Vishnu Pendyala</span>
+          <Arrow />
+        </Link>
+        <Link to="/experience#zoox"><span className="pf-label">Zoox · Summer 2026</span><strong>Software Engineer Intern</strong><Arrow /></Link>
+        <Link to="/hackathons"><span className="pf-label">Hackathon win</span><strong>DeveloperWeek 2026</strong><Arrow /></Link>
+      </div>
+    </section>
+  );
+}
+
+export function ProjectsPage() {
+  const { hash } = useLocation();
+  const playVideo = useOutletContext();
+
+  return (
+    <section className="pf-section pf-page" id="projects" aria-labelledby="pf-work-title">
+      <div className="pf-section-head">
+        <h1 id="pf-work-title">Selected work<span aria-hidden="true">.</span></h1>
+        <p>Voice AI, on-device models, and 3D perception</p>
+      </div>
+      <div className="pf-work-grid">
+        {featuredProjects.map((project) => (
+          <FeaturedProject key={project.id} project={project} onPlay={playVideo} />
+        ))}
+      </div>
+      <Archive open={projectArchive.some(({ id }) => hash === `#${id}`)} />
+    </section>
+  );
+}
+
+export function ExperiencePage() {
+  return (
+    <section className="pf-section pf-page" id="experience" aria-labelledby="pf-experience-title">
+      <div className="pf-section-head">
+        <h1 id="pf-experience-title">Experience<span aria-hidden="true">.</span></h1>
+        <Link className="pf-section-link" to="/resume">View résumé <Arrow /></Link>
+      </div>
+      <div className="pf-experience">
+        <ol className="pf-timeline">
+        {experience.map(({ company, title, period, description }) => (
+            <li className="pf-role" id={company === 'Zoox' ? 'zoox' : undefined} key={`${company}-${title}`}>
+              <div className="pf-role-meta">
+                <span className="pf-label">{period}</span>
+                <strong>{company}</strong>
+              </div>
+              <div>
+                <h2>{title}</h2>
+                <p>{description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <aside className="pf-about-card" aria-labelledby="pf-about-title">
+          <h2 id="pf-about-title">A little about me</h2>
+          <p>I’m based in the San Francisco Bay Area and study Applied Data Intelligence at San José State University.</p>
+          <p>My projects span clinical NLP, reinforcement learning, and computer vision. I’ve also published research comparing time-series and machine learning methods for cryptocurrency forecasting.</p>
+          <ExternalLink className="pf-text-link" href="https://github.com/prakharsinghpersonal/myresearch">Read my research</ExternalLink>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+export function HackathonsPage() {
+  const playVideo = useOutletContext();
+
+  return (
+    <section className="pf-section pf-page" id="hackathons" aria-labelledby="pf-hackathon-title">
+      <div className="pf-section-head">
+        <h1 id="pf-hackathon-title">Hackathons<span aria-hidden="true">.</span></h1>
+        <ExternalLink className="pf-section-link" href="https://devpost.com/prakhar-connects">On Devpost</ExternalLink>
+      </div>
+      <div className="pf-hackathon-grid">
+        {hackathons.map((project) => (
+          <article className="pf-hackathon" key={project.name}>
+            <p className="pf-label">{project.distinction}</p>
+            <h2>{project.name}</h2>
+            <p className="pf-hackathon-summary">{project.description}</p>
+            <div className="pf-work-links">
+              {project.videoId && (
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-label={`Watch ${project.name} demo`}
+                  onClick={() => playVideo(project)}
+                >
+                  <PlayIcon /> Watch demo
+                </button>
+              )}
+              <ExternalLink href={project.href}>Project</ExternalLink>
+              {project.announcement && <ExternalLink href={project.announcement}>Team post</ExternalLink>}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function GalleryPage() {
+  return (
+    <section className="pf-section pf-page" id="gallery" aria-labelledby="pf-gallery-title">
+      <div className="pf-section-head">
+        <h1 id="pf-gallery-title">In photos<span aria-hidden="true">.</span></h1>
+        <p>Zoox, API World, and a robotaxi ride in Las Vegas</p>
+      </div>
+      <PortfolioGallery />
+    </section>
+  );
+}
+
+export function ContactPage() {
+  return (
+    <section className="pf-section pf-page pf-contact" id="contact" aria-labelledby="pf-contact-title">
+      <div className="pf-contact-intro">
+        <h1 id="pf-contact-title">Let’s connect<span aria-hidden="true">.</span></h1>
+        <a href={`mailto:${contactInfo.email.personal}`} className="pf-button pf-button-primary">
+          Say hello <Arrow external />
+        </a>
+      </div>
+      <ul className="pf-profiles">
+        {profiles.map(({ name, description, href }) => (
+          <li key={name}>
+            <ExternalLink href={href}><strong>{name}</strong><small>{description}</small></ExternalLink>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function PortfolioLayout() {
+  const { pathname, hash } = useLocation();
+  const main = useRef(null);
+  const previousPath = useRef(pathname);
+  const videoDialog = useRef(null);
+  const [video, setVideo] = useState(null);
+
+  useEffect(() => {
+    const pathChanged = pathname !== previousPath.current;
+    previousPath.current = pathname;
+    document.title = pathname === '/'
+      ? 'Prakhar Kumar Singh · AI/ML Engineer'
+      : `${pageLinks.find(({ to }) => to === pathname)?.label ?? 'Portfolio'} · Prakhar Kumar Singh`;
+
+    if (pathChanged && videoDialog.current.open) videoDialog.current.close();
+    if (pathChanged) main.current.focus({ preventScroll: true });
+
+    const target = hash && document.getElementById(hash.slice(1));
+    if (target) {
+      target.scrollIntoView({ behavior: 'instant' });
+    } else if (!hash) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [pathname, hash]);
+
+  function playVideo(project) {
+    setVideo(project);
+    videoDialog.current.showModal();
+  }
+
+  return (
+    <div className="pf-site">
+      <a className="pf-skip" href="#main-content">Skip to content</a>
+      <header className="pf-header">
+        <div className="pf-shell pf-header-inner">
+          <Link to="/" className="pf-brand" aria-label="Prakhar Singh home">
+            <span className="pf-monogram" aria-hidden="true">PS</span>
+            <span>Prakhar Singh</span>
+          </Link>
+          <nav aria-label="Main navigation">
+            {pageLinks.map(({ to, label }) => (
+              <NavLink end to={to} key={to}>{label}</NavLink>
+            ))}
+          </nav>
+          <Link className="pf-header-resume" to="/resume">Résumé <Arrow external /></Link>
+        </div>
       </header>
 
-      {/* Main Content */}
-      <main>
-
-               {/* About Section */}
-               <section 
-          id="about" 
-          className="about-section"
-          ref={(el) => registerSection('about', el)}
-        >
-          <ParticleBackground />
-          <div className="container">
-            <div className="about-content">
-              <div className="profile-container">
-                
-                <motion.div 
-                  className="profile-image"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.8, type: "spring", stiffness: 100 }}
-                >
-                  <div className="profile-img-container">
-                    <img src={getImageWithFallback("", "profile")} alt={contactInfo.name} />
-                    <div className="profile-img-glow"></div>
-                  </div>
-                </motion.div>
-              </div>
-              
-              <div className="about-text">
-                <motion.h1 
-                  className="name-title"
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6 }}
-                >
-                  {contactInfo.name}
-                </motion.h1>
-                
-                <motion.h2 
-                  className="profession-title"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.2 }}
-                >
-                  {contactInfo.title}
-                </motion.h2>
-                
-                <motion.p 
-                  className="bio-text"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.4 }}
-                >
-                  {contactInfo.bio}
-                </motion.p>
-                
-                <motion.div 
-                  className="cta-buttons"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.6 }}
-                >
-                  <motion.button 
-                    className="primary-btn"
-                    whileHover={{ 
-                      scale: 1.05, 
-                      boxShadow: "0 10px 25px rgba(61, 90, 254, 0.3)"
-                    }}
-                    onClick={() => scrollToSection('ai-ml')}
-                  >
-                    View Projects
-                  </motion.button>
-                  
-                  <motion.button 
-                    className="secondary-btn"
-                    whileHover={{ 
-                      scale: 1.05, 
-                      boxShadow: "0 10px 25px rgba(0, 0, 0, 0.2)"
-                    }}
-                    onClick={() => scrollToSection('contact')}
-                  >
-                    Connect
-                  </motion.button>
-                </motion.div>
-              </div>
-            </div>
-          </div>
-          
-          <motion.div 
-            className="scroll-indicator" 
-            onClick={() => scrollToSection('ai-ml')}
-            animate={{ 
-              y: [0, 10, 0],
-              opacity: [0.6, 1, 0.6] 
-            }}
-            transition={{ 
-              repeat: Infinity, 
-              duration: 2,
-              ease: "easeInOut" 
-            }}
-          >
-            <div className="mouse">
-              <div className="wheel"></div>
-            </div>
-            <div>
-              <span className="scroll-arrow"></span>
-            </div>
-          </motion.div>
-        </section>
-
-        {/* Project Navigation Tabs */}
-        <div className="projects-navigation-section">
-          <div className="container">
-            <ProjectTabs
-              activeTab={activeSection}
-              onTabChange={(tabId) => scrollToSection(tabId)}
-            />
-          </div>
-        </div>
-
-        {/* AI/ML Projects Section */}
-        <section 
-          id="ai-ml" 
-          className="ai-ml-section"
-          ref={(el) => registerSection('ai-ml', el)}
-        >
-          <div className="container">
-            <h2 className="section-title ai-title">Machine Learning Projects</h2>
-            <div className="projects-grid">
-              {projects.aiMl.map((project) => (
-                <ProjectCard 
-                  key={project.id}
-                  project={project}
-                  theme="ai-ml"
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Research Projects Section */}
-        <section 
-          id="research" 
-          className="research-section"
-          ref={(el) => registerSection('research', el)}
-        >
-          <div className="container">
-            <h2 className="section-title research-title">Research Projects</h2>
-            <div className="projects-grid">
-              {projects.research.map((project) => (
-                <ProjectCard 
-                  key={project.id}
-                  project={project}
-                  theme="research"
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-
-
-        {/* Miscellaneous Projects Section */}
-        <section 
-          id="misc" 
-          className="misc-section"
-          ref={(el) => registerSection('misc', el)}
-        >
-          <div className="container">
-            <h2 className="section-title misc-title">Miscellaneous Projects</h2>
-            <div className="projects-grid">
-              {projects.misc.map((project) => (
-                <ProjectCard 
-                  key={project.id}
-                  project={project}
-                  theme="misc"
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Contact Section */}
-        <section 
-          id="contact" 
-          className="contact-section"
-          ref={(el) => registerSection('contact', el)}
-        >
-          <div className="container">
-            <h2 className="section-title">Connect With Me</h2>
-            <div className="contact-links">
-              <a href={contactInfo.linkedin} target="_blank" rel="noopener noreferrer" className="contact-item linkedin">
-                <div className="icon-container">
-                  <img src="/assets/images/icons/linkedin.png" alt="LinkedIn" className="contact-icon" />
-                </div>
-                <span>LinkedIn</span>
-              </a>
-              <a href={contactInfo.github} target="_blank" rel="noopener noreferrer" className="contact-item github">
-                <div className="icon-container">
-                  <img src="/assets/images/icons/github.png" alt="GitHub" className="contact-icon" />
-                </div>
-                <span>GitHub</span>
-              </a>
-              <a href={`mailto:${contactInfo.email.personal}`} className="contact-item email">
-                <div className="icon-container">
-                  <img src="/assets/images/icons/email.png" alt="Email" className="contact-icon" />
-                </div>
-                <span>Email</span>
-              </a>
-    <a href={contactInfo.huggingface} target="_blank" rel="noopener noreferrer" className="contact-item huggingface">
-      <div className="icon-container">
-        <img src="/assets/images/icons/hf-logo.png" alt="Hugging Face" className="contact-icon" />
-      </div>
-      <span>Hugging Face</span>
-    </a>
-    <a href={contactInfo.resume} target="_blank" rel="noopener noreferrer" className="contact-item resume">
-      <div className="icon-container">
-        <img src="/assets/images/icons/resume.png" alt="Resume" className="contact-icon" />
-      </div>
-      <span>Resume</span>
-    </a>
-            </div>
-          </div>
-        </section>
+      <main className="pf-shell pf-main" id="main-content" ref={main} tabIndex={-1}>
+        <Outlet context={playVideo} />
       </main>
 
-      {/* Footer */}
-      <footer className="footer">
-        <div className="container">
-          <p>&copy; {new Date().getFullYear()} {contactInfo.name}. All rights reserved.</p>
-        </div>
+      <footer className="pf-shell pf-footer">
+        <span>Prakhar Kumar Singh</span>
+        {pathname === '/' ? <a href="#about">Back to top <span aria-hidden="true">↑</span></a> : <Link to="/">Back to home <Arrow /></Link>}
       </footer>
+
+      <dialog
+        className="pf-video-dialog"
+        ref={videoDialog}
+        aria-labelledby="pf-video-title"
+        onClose={() => setVideo(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close();
+        }}
+      >
+        <div className="pf-video-panel">
+          <div className="pf-video-heading">
+            <h2 id="pf-video-title">{video ? `${video.name} demo` : 'Project demo'}</h2>
+            <form method="dialog"><button type="submit" aria-label="Close video">×</button></form>
+          </div>
+          {video && (
+            <>
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1`}
+                title={`${video.name} project demo video`}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+              <ExternalLink className="pf-text-link" href={`https://www.youtube.com/watch?v=${video.videoId}`}>Open on YouTube</ExternalLink>
+            </>
+          )}
+        </div>
+      </dialog>
     </div>
   );
 }
 
-export default MainPortfolio;
+export default PortfolioLayout;

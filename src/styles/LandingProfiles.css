@@ -1,0 +1,100 @@
+.pf-landing-profiles {
+  align-self: stretch;
+  max-width: 100%;
+  margin-top: clamp(16px, 1.7vw, 24px);
+  container-type: inline-size;
+}
+
+.pf-landing-profiles ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding: 0;
+  list-style: none;
+}
+
+.pf-landing-profiles li {
+  min-width: 0;
+}
+
+.pf-landing-profiles a {
+  display: grid;
+  min-height: 54px;
+  height: 100%;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid #52614b;
+  border-radius: 9px;
+  background: #222d21;
+  color: var(--paper);
+  font: 600 clamp(1rem, .89rem + .32vw, 1.125rem)/1.22 var(--body);
+  transition: background .2s, border-color .2s, color .2s;
+}
+
+.pf-landing-profiles a:hover,
+.pf-landing-profiles a:focus-visible {
+  border-color: #83986f;
+  background: #293625;
+  color: var(--accent);
+}
+
+.pf-landing-profiles .pf-profile-mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid #55634a;
+  border-radius: 6px;
+  background: #182017;
+  color: var(--accent);
+  font: 600 .78rem/1 var(--mono);
+  letter-spacing: -.05em;
+}
+
+.pf-landing-profiles a > span:last-child {
+  color: #bbc7b2;
+  font-size: .95rem;
+}
+
+.pf-landing-profiles a:hover > span:last-child,
+.pf-landing-profiles a:focus-visible > span:last-child {
+  color: var(--accent);
+}
+
+@container (min-width: 480px) {
+  .pf-landing-profiles ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 855px) {
+  .pf-landing-profiles ul {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 311px) {
+  .pf-landing-profiles a {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px;
+    padding-inline: 6px;
+    font-size: 1rem;
+  }
+
+  .pf-landing-profiles .pf-profile-mark {
+    width: 26px;
+    height: 28px;
+  }
+
+  .pf-landing-profiles a > span:last-child {
+    display: none;
+  }
+}
+
+@container (max-width: 229px) {
+  .pf-landing-profiles ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

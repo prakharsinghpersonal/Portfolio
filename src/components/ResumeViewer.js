@@ -1,9 +1,17 @@
 // src/components/ResumeViewer.js
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { contactInfo } from '../data/projects';
 import './ResumeViewer.css';
 
 const ResumeViewer = () => {
+  const resumeUrl = `${process.env.PUBLIC_URL}/${contactInfo.resume}`;
+
+  useEffect(() => {
+    document.title = 'Résumé · Prakhar Kumar Singh';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
   return (
     <div className="resume-page">
       <header className="resume-header">
@@ -15,8 +23,8 @@ const ResumeViewer = () => {
       
       <div className="resume-viewer">
         <div className="resume-content">
-          <iframe 
-            src="/assets/PrakharSingh_MachineLearning.pdf" 
+          <iframe
+            src={resumeUrl}
             title="AI/ML Resume"
             className="resume-frame"
           />
@@ -24,8 +32,8 @@ const ResumeViewer = () => {
         
         <div className="resume-actions">
           <a 
-            href="/assets/PrakharSingh_MachineLearning.pdf" 
-            download
+            href={resumeUrl}
+            download="Prakhar-Singh-Resume.pdf"
             className="download-button"
           >
             Download Resume
